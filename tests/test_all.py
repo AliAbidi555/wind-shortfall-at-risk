@@ -102,3 +102,28 @@ def test_pool_prices_feed_cost(monkeypatch, tmp_path):
     assert len(calls) == 2 and calls[1][0] == calls[0][1] + timedelta(days=1)
     d = pd.DataFrame({"utc": pd.to_datetime([f"{day} 05:00", f"{day} 06:00"]), "price": [None, 99.0]})
     assert add_later_prices(d, tmp_path).price.tolist() == [5.0, 99.0]
+
+def test_score_by_hours_ahead(tmp_path):
+    from datetime import datetime, timedelta
+    import score
+    head = "Forecast Transaction Date,Min,Most Likely,Max,Actual,MCR,Pct Min,Pct Most Likely,Pct Max\r\n"
+    actual = lambda t: 1000 + 10 * t.hour
+    def save(issued, shift=6):
+        rows = ""
+        for h in range(-3, 6):
+            t = issued + timedelta(hours=h)
+            miss = 50 + 10 * h
+            seen = actual(t) if h < 0 else ""
+            rows += f"{t - timedelta(hours=shift):%Y-%m-%d %H:%M},900,{actual(t) + miss},2000,{seen},5684,0,0,0\r\n"
+        p = tmp_path / "raw" / "wind_rpt_shortterm" / "d"
+        p.mkdir(parents=True, exist_ok=True)
+        (p / f"{issued:%Y%m%dT%H%M%SZ}_x.csv.gz").write_bytes(gzip.compress((head + rows).encode()))
+    start = datetime(2027, 1, 10, 0)
+    for h in range(12):
+        save(start + timedelta(hours=h))
+    files, problems, table = score.score("wind_rpt_shortterm", tmp_path)
+    assert len(files) == 12 and not problems
+    assert [round(r["mae"]) for r in table] == [50, 60, 70, 80, 90, 100]
+    assert [round(r["naive"]) for r in table] == [10, 20, 30, 40, 50, 60]
+    save(start + timedelta(hours=20), shift=-6)   # wrong clock must be reported, not scored
+    assert len(score.score("wind_rpt_shortterm", tmp_path)[1]) == 1

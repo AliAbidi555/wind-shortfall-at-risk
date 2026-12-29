@@ -28,14 +28,16 @@ Cost of buying back every shortfall at pool price, as if the forecast had been s
 | 2022 | $112M | $163/MWh | 22% |
 | 2023 | $140M | $134/MWh | 21% |
 | 2024 | $94M | $63/MWh | 27% |
-| Jan to Jul 2025 | $42M | $39/MWh | 30% |
+| 2025 | $87M | $44/MWh | 30% |
+| 2026 (to Nov) | $70M | $34/MWh | 38% |
 
-Transmission curtailment made up 21% of the missing energy in January to July 2025 but 5% of the cost, because it mostly happened when power was cheap.
+Transmission curtailment made up 34% of the missing energy in 2025 but 9% of the cost, because it mostly happened when power was cheap.
+
+The worst day was January 5, 2026, at about $8M.
 
 ## Limits
 
 - The cost is a benchmark, not anyone's actual loss. Alberta has no day-ahead energy market, and real contracts and hedges differ.
-
 - The adjustment covers transmission constraints only. AESO excludes curtailment during supply surplus from that file, so some shortfall may still not be forecast error.
 - Actual output still fell below AESO's forecast minimum in 14.0% of hours in 2025 after the adjustment, against 10.5% in 2022.
 - For March 2023 to March 2025 the forecasts match AESO's published day-ahead file. Other periods are assumed to be day-ahead too.
@@ -80,6 +82,12 @@ AESO's live forecast files are replaced on every update. `collector/collect.py` 
 
 ```bash
 docker compose up -d
+```
+
+To score the saved forecasts by hours ahead:
+
+```bash
+docker exec wind-collector python /app/score.py
 ```
 
 ## Data
