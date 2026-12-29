@@ -83,3 +83,22 @@ def test_collector_rejects_error_pages(server):
     with pytest.raises(ValueError):
         collect.fetch("wind_rpt_shortterm", None)
     assert not list(data.rglob("*.gz"))
+
+def test_pool_prices_feed_cost(monkeypatch, tmp_path):
+    import poolprice, pandas as pd
+    from datetime import datetime, timedelta, timezone
+    from cost import add_later_prices
+    day = datetime.now(timezone.utc).date() - timedelta(days=40)
+    calls = []
+    def fake(a, b):
+        calls.append((a, b))
+        t = datetime(a.year, a.month, a.day)
+        n = ((b - a).days + 1) * 24
+        return [{"begin_datetime_utc": f"{t + timedelta(hours=i):%Y-%m-%d %H:%M}",
+                 "pool_price": "-" if i == 0 else str(i)} for i in range(n)]
+    monkeypatch.setattr(poolprice, "get", fake)
+    monkeypatch.setattr(poolprice.time, "sleep", lambda s: None)
+    poolprice.main(tmp_path, day.isoformat())
+    assert len(calls) == 2 and calls[1][0] == calls[0][1] + timedelta(days=1)
+    d = pd.DataFrame({"utc": pd.to_datetime([f"{day} 05:00", f"{day} 06:00"]), "price": [None, 99.0]})
+    assert add_later_prices(d, tmp_path).price.tolist() == [5.0, 99.0]

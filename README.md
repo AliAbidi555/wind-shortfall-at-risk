@@ -19,7 +19,22 @@ Shortfall exceeded in 5% of hours, as a share of installed wind capacity:
 
 On the published data for 2023 to November 2026, a 95% limit set from the previous 365 days was broken in 5.6% of hours (95% interval 4.8% to 6.6%, weekly block bootstrap). Breaks cluster: after one, the next hour breaks too 75% of the time.
 
+## What it costs
+
+Cost of buying back every shortfall at pool price, as if the forecast had been sold firm. Hours when wind beat the forecast are not netted off.
+
+| Period | Cost | Average pool price | Worst 1% of hours, share of cost |
+|---|---|---|---|
+| 2022 | $112M | $163/MWh | 22% |
+| 2023 | $140M | $134/MWh | 21% |
+| 2024 | $94M | $63/MWh | 27% |
+| Jan to Jul 2025 | $42M | $39/MWh | 30% |
+
+Transmission curtailment made up 21% of the missing energy in January to July 2025 but 5% of the cost, because it mostly happened when power was cheap.
+
 ## Limits
+
+- The cost is a benchmark, not anyone's actual loss. Alberta has no day-ahead energy market, and real contracts and hedges differ.
 
 - The adjustment covers transmission constraints only. AESO excludes curtailment during supply surplus from that file, so some shortfall may still not be forecast error.
 - Actual output still fell below AESO's forecast minimum in 14.0% of hours in 2025 after the adjustment, against 10.5% in 2022.
@@ -43,6 +58,16 @@ python backtest/backtest.py data/archive
 
 ```bash
 python backtest/curtailment.py data/archive data/curtailment
+```
+
+```bash
+python backtest/cost.py data/archive data/curtailment
+```
+
+AESO's downloadable price file ends in July 2025. To extend it, set `AESO_API_KEY` and run this before `cost.py`:
+
+```bash
+python backtest/poolprice.py data/curtailment 2025-08-01
 ```
 
 ```bash
