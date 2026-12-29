@@ -55,7 +55,8 @@ def step(data):
     sent = data / "last_summary"
     # The first summary waits for a full week of scored days.
     last = sent.read_text().strip() if sent.exists() else (days[0] if days else "")
-    if days and date.fromisoformat(days[-1]) >= date.fromisoformat(last or days[-1]) + timedelta(days=7):
+    daytime = 16 <= time.gmtime().tm_hour < 24  # 9 AM to 5 PM in Vancouver, so it never buzzes at night
+    if daytime and days and date.fromisoformat(days[-1]) >= date.fromisoformat(last or days[-1]) + timedelta(days=7):
         collect.alert(summary(data))
         sent.write_text(days[-1])
     free = shutil.disk_usage(data).free / 1e9

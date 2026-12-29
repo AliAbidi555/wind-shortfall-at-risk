@@ -1,6 +1,7 @@
 import email.utils, gzip, http.server, sys, threading
 from datetime import datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 import numpy as np, pytest
 ROOT = Path(__file__).parents[1]
 sys.path[:0] = [str(ROOT / "backtest"), str(ROOT / "collector")]
@@ -155,12 +156,18 @@ def test_trim_keeps_recent_and_unknown_folders(tmp_path):
 def test_weekly_summary_and_single_warnings(monkeypatch, tmp_path):
     sent = []
     monkeypatch.setattr(collect, "alert", sent.append)
+    clock = {"hour": 9}
+    monkeypatch.setattr(daily.time, "gmtime", lambda *a: SimpleNamespace(tm_hour=clock["hour"]))
     for h in range(-3, 24 * 9):
         save(tmp_path, START + timedelta(hours=h))
         if h >= 0 and h % 24 == 5:
             (tmp_path / "heartbeat").touch()
             daily.step(tmp_path)
             daily.step(tmp_path)
+    assert sent == []  # night time
+    clock["hour"] = 17
+    daily.step(tmp_path)
+    daily.step(tmp_path)
     assert len(sent) == 1 and sent[0].startswith("Past 7 days")
     (tmp_path / "heartbeat").unlink()
     daily.step(tmp_path)
