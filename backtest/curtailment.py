@@ -24,7 +24,7 @@ def join(archive, folder):
 
 def row(loss, cap, below):
     return dict(hours=len(loss), bias=loss.mean(), mae=loss.abs().mean(), p95=loss.quantile(.95),
-                p95_pct=100*(loss/cap).quantile(.95), below_min=100*below.mean())
+                p95_pct=100*(loss/cap).quantile(.95), p99_pct=100*(loss/cap).quantile(.99), below_min=100*below.mean())
 
 def main(archive, folder):
     d, c = join(archive, folder)
@@ -44,6 +44,7 @@ def main(archive, folder):
         t = g.loss >= g.loss.quantile(.95)
         print(y, "worst 5%% hours: curtailed %.0f%%, share of their shortfall MWh explained %.0f%%; curtailed hours overall %.0f%%; zero-price hours %d, wind loss there %.0f MW" % (
             100*(g[t].cut > 0).mean(), 100*np.minimum(g[t].cut, g[t].loss).sum()/g[t].loss.sum(), 100*(g.cut > 0).mean(), (g.price <= 0).sum(), g.adj[g.price <= 0].mean()))
+    print("curtailed share of possible wind output:", (100*x.groupby("year").cut.sum()/(x.ACTUAL+x.cut).groupby(x.year).sum()).round(1).to_dict())
     z = x[x.price.notna()]
     b = pd.cut(z.price, [-1, 0, 20, 50, 100, 1000]); print(z.groupby(["year", b], observed=True).adj.agg(["count", "mean"]).round(0).unstack().to_string())
     print("8 worst hours\n", x.nlargest(8, "loss")[["local", "OPT", "ACTUAL", "cut", "loss", "adj", "price"]].to_string(index=False))

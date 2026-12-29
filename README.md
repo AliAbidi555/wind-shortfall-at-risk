@@ -6,6 +6,8 @@ How far does Alberta wind output fall below the grid operator's (AESO) forecast 
 
 **Finding so far:** the shortfall looks much worse in 2025, but most of that is curtailment. Once wind held back by transmission constraints is added back, the worst 5% of hours are about as bad, relative to capacity, as in 2022.
 
+![Wind shortfall with and without curtailment](charts/curtailment.png)
+
 Shortfall exceeded in 5% of hours, as a share of installed wind capacity:
 
 | Year | As published | Curtailed wind added back |
@@ -60,6 +62,10 @@ python backtest/backtest.py data/archive
 
 ```bash
 python backtest/curtailment.py data/archive data/curtailment
+```
+
+```bash
+python charts/curtailment.py data/archive data/curtailment charts/curtailment.png
 ```
 
 ```bash
