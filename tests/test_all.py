@@ -107,7 +107,8 @@ def test_score_by_hours_ahead(tmp_path):
     from datetime import datetime, timedelta
     import score
     head = "Forecast Transaction Date,Min,Most Likely,Max,Actual,MCR,Pct Min,Pct Most Likely,Pct Max\r\n"
-    actual = lambda t: 1000 + 10 * t.hour
+    start = datetime(2027, 1, 10, 0)
+    actual = lambda t: 1000 + 10 * (t - start).total_seconds() / 3600
     def save(issued, shift=6):
         rows = ""
         for h in range(-3, 6):
@@ -118,7 +119,6 @@ def test_score_by_hours_ahead(tmp_path):
         p = tmp_path / "raw" / "wind_rpt_shortterm" / "d"
         p.mkdir(parents=True, exist_ok=True)
         (p / f"{issued:%Y%m%dT%H%M%SZ}_x.csv.gz").write_bytes(gzip.compress((head + rows).encode()))
-    start = datetime(2027, 1, 10, 0)
     for h in range(12):
         save(start + timedelta(hours=h))
     files, problems, table = score.score("wind_rpt_shortterm", tmp_path)
