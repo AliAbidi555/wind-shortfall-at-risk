@@ -17,6 +17,23 @@ def test_loader_handles_aeso_quirks(tmp_path):
     assert d.ACTUAL.tolist() == [1238.82, 1122.5]
     assert d.utc.dt.hour.tolist() == [13, 14]
 
+def test_curtailment_join(tmp_path):
+    from curtailment import join
+    (tmp_path / "Wind_Data_2025.csv").write_text(
+        "FORECAST_DATE_LOCAL,FORECAST_DATE_GMT,MAX,MIN,OPT,MCR,ACTUAL\n"
+        "2025-01-01 17:00,2025-01-02,900,500,800,1000,300\n"
+        "2025-01-01 18:00,2025-01-02 01:00,900,500,800,1000,700\n")
+    (tmp_path / "Constrained-MW-by-Planning-Area-and-Fuel-Type.csv").write_text(
+        "Date (GMT),Date (MPT),Fuel Type,Planning Area,Constrained_MW,Minutes\n"
+        "2025-01-02 00:00:00,2025-01-01 17:00:00,WIND,43,100,60\n"
+        "2025-01-02 00:00:00,2025-01-01 17:00:00,WIND,53,50,60\n"
+        "2025-01-02 01:00:00,2025-01-01 18:00:00,SOLAR,43,75,60\n")
+    (tmp_path / "Hourly_Metered_Volumes_and_Pool_Price_and_AIL_2020-Jul2025.csv").write_text(
+        "Date_Begin_GMT,ACTUAL_POOL_PRICE\n2025-01-02 0:00,12.5\n")
+    d, _ = join(tmp_path, tmp_path)
+    assert d.cut.tolist() == [150, 0]
+    assert d.price.iloc[0] == 12.5
+
 def test_kupiec():
     assert kupiec(50, 1000, .05) == pytest.approx(1)
     # Direct likelihood ratio for 70 breaches in 1000 at 5%

@@ -4,19 +4,25 @@ How far does Alberta wind output fall below the grid operator's (AESO) forecast 
 
 **Status: work in progress. The numbers are preliminary.**
 
-| Year | Shortfall exceeded in 5% of hours | Share of capacity | Actual below AESO's minimum |
-|---|---|---|---|
-| 2022 | 307 MW | 11.9% | 10.9% of hours |
-| 2023 | 441 MW | 11.5% | 12.3% |
-| 2024 | 662 MW | 13.8% | 17.5% |
-| 2025 | 892 MW | 15.7% | 21.6% |
-| 2026 (to Nov) | 856 MW | 15.1% | 24.8% |
+**Finding so far:** the shortfall looks much worse in 2025, but most of that is curtailment. Once wind held back by transmission constraints is added back, the worst 5% of hours are about as bad, relative to capacity, as in 2022.
 
-A 95% limit set from the previous 365 days was broken in 5.6% of hours (95% interval 4.8% to 6.6%, weekly block bootstrap). Breaks cluster: after one, the next hour breaks too 75% of the time.
+Shortfall exceeded in 5% of hours, as a share of installed wind capacity:
+
+| Year | As published | Curtailed wind added back |
+|---|---|---|
+| 2022 | 11.9% (307 MW) | 11.8% (298 MW) |
+| 2023 | 11.5% (441 MW) | 10.7% (409 MW) |
+| 2024 | 13.8% (662 MW) | 12.4% (600 MW) |
+| 2025 | 15.7% (892 MW) | 11.9% (679 MW) |
+
+2026 to November is 15.1% (856 MW) as published. AESO's constraint file ends in 2025, so it can't be adjusted yet.
+
+On the published data for 2023 to November 2026, a 95% limit set from the previous 365 days was broken in 5.6% of hours (95% interval 4.8% to 6.6%, weekly block bootstrap). Breaks cluster: after one, the next hour breaks too 75% of the time.
 
 ## Limits
 
-- Curtailment is not removed, so some shortfall is not forecast error.
+- The adjustment covers transmission constraints only. AESO excludes curtailment during supply surplus from that file, so some shortfall may still not be forecast error.
+- Actual output still fell below AESO's forecast minimum in 14.0% of hours in 2025 after the adjustment, against 10.5% in 2022.
 - For March 2023 to March 2025 the forecasts match AESO's published day-ahead file. Other periods are assumed to be day-ahead too.
 - AESO's page does not define its forecast minimum.
 - Hourly breaks are not independent, so the Kupiec p-values overstate the evidence. Use the bootstrap interval.
@@ -33,6 +39,10 @@ python backtest/download.py data
 
 ```bash
 python backtest/backtest.py data/archive
+```
+
+```bash
+python backtest/curtailment.py data/archive data/curtailment
 ```
 
 ```bash

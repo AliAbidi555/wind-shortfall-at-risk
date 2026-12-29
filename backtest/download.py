@@ -4,6 +4,9 @@ from pathlib import Path
 FILES = {
     "archive": [f"https://aeso.ca/download/listedfiles/Wind_Data_{y}.csv"
                 for y in ("2022", "2023", "2024", "2025-v5", "2026")],
+    "curtailment": [f"https://aeso.ca/assets/Uploads/data-requests/{f}.csv" for f in (
+        "Constrained-MW-by-Planning-Area-and-Fuel-Type",
+        "Hourly_Metered_Volumes_and_Pool_Price_and_AIL_2020-Jul2025")],
     "dayahead": ["https://aeso.ca/assets/WIND_GEN_MAR_2023-MAR_2025-Day-ahead.csv"],
 }
 def main(root):

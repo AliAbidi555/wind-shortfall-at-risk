@@ -1,0 +1,47 @@
+AESO constrained GWh by year
+ Fuel Type  ENERGY STORAGE  HYDRO  SOLAR  THERMAL    WIND   TOTAL
+year                                                            
+2020                  NaN    1.1    NaN    114.8     NaN   115.9
+2021                  NaN    NaN    1.0     53.5     0.2    54.8
+2022                  NaN    0.6    5.3     30.5    55.1    91.5
+2023                  NaN    0.6   17.7     33.5   250.9   302.7
+2024                  NaN    0.7   33.1     88.9   335.0   457.6
+2025                  0.0    0.6   48.1     37.8  1245.9  1332.5
+ year                       case  hours  bias   mae   p95  p95_pct  below_min
+ 2022                  published   8760 -25.2 156.6 307.1     11.9       10.9
+ 2022    curtailed MW added back   8760 -31.4 157.6 298.3     11.8       10.5
+ 2022     uncurtailed hours only   7123 -24.8 149.9 296.3     12.2       10.7
+ 2022 added back, price above $0   8758 -31.4 157.5 298.4     11.8       10.5
+ 2023                  published   8759 -10.6 203.1 441.0     11.5       12.3
+ 2023    curtailed MW added back   8759 -39.2 209.3 408.6     10.7       10.9
+ 2023     uncurtailed hours only   5545   4.2 184.8 413.2     10.8       13.1
+ 2023 added back, price above $0   8712 -37.7 208.4 409.6     10.8       10.9
+ 2024                  published   8784  58.9 268.6 661.8     13.8       17.5
+ 2024    curtailed MW added back   8784  20.7 263.7 599.9     12.4       15.3
+ 2024     uncurtailed hours only   5754  57.3 246.3 603.0     12.6       17.2
+ 2024 added back, price above $0   8408  16.5 257.4 578.0     12.0       14.9
+ 2025                  published   8746 150.2 339.0 891.5     15.7       21.6
+ 2025    curtailed MW added back   8746   8.6 312.2 678.5     11.9       14.0
+ 2025     uncurtailed hours only   4671  95.0 264.4 683.1     12.0       18.5
+ 2025 added back, price above $0   4763  11.7 302.0 663.7     11.7       12.9
+2022 worst 5% hours: curtailed 25%, share of their shortfall MWh explained 3%; curtailed hours overall 19%; zero-price hours 2, wind loss there -239 MW
+2023 worst 5% hours: curtailed 46%, share of their shortfall MWh explained 12%; curtailed hours overall 37%; zero-price hours 47, wind loss there -332 MW
+2024 worst 5% hours: curtailed 52%, share of their shortfall MWh explained 16%; curtailed hours overall 34%; zero-price hours 376, wind loss there 116 MW
+2025 worst 5% hours: curtailed 77%, share of their shortfall MWh explained 41%; curtailed hours overall 47%; zero-price hours 322, wind loss there -78 MW
+        count                                           mean                                       
+price (-1, 0] (0, 20] (20, 50] (50, 100] (100, 1000] (-1, 0] (0, 20] (20, 50] (50, 100] (100, 1000]
+year                                                                                               
+2022        2      24     1015      4542        3177  -239.0  -263.0   -121.0     -56.0        34.0
+2023       47     269     3097      2908        2438  -332.0  -274.0   -133.0     -22.0        91.0
+2024      376    1974     4343      1108         983   116.0  -122.0     17.0     144.0       147.0
+2025      322    1723     2331       500         209   -78.0  -146.0     71.0     181.0       248.0
+8 worst hours
+               local     OPT  ACTUAL         cut    loss         adj  price
+2025-11-14 03:00:00 4221.19 1625.02    1.156667 2596.17 2595.013333    NaN
+2025-10-26 12:00:00 4261.12 1829.85 2140.882500 2431.27  290.387500    NaN
+2025-10-26 11:00:00 4270.61 1847.24 2136.967778 2423.37  286.402222    NaN
+2025-10-26 13:00:00 4251.68 1852.65 2248.330278 2399.03  150.699722    NaN
+2025-10-26 16:00:00 4286.96 1970.64 2172.919444 2316.32  143.400556    NaN
+2025-10-26 15:00:00 4288.85 2011.61 2314.921944 2277.24  -37.681944    NaN
+2025-10-26 10:00:00 4226.42 1958.99 2224.820833 2267.43   42.609167    NaN
+2025-10-26 14:00:00 4267.50 2062.18 2072.067778 2205.32  133.252222    NaN
