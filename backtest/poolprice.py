@@ -1,4 +1,4 @@
-"""Save hourly Alberta pool prices from AESO's API. Needs AESO_API_KEY in the environment."""
+# hourly pool price from the AESO API, needs AESO_API_KEY set
 import csv, json, os, sys, time, urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Save every AESO wind and solar forecast file exactly as published."""
+# saves every version of the AESO wind/solar forecast files, they get overwritten on the site
 import gzip, hashlib, os, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -11,7 +11,7 @@ FILES = ["wind_rpt_shortterm", "wind_rpt_longterm",
 DATA = Path(os.environ.get("DATA_DIR", "/data"))
 POLL = int(os.environ.get("POLL_SECONDS", "180"))
 NTFY = os.environ.get("NTFY_URL", "")
-# Alert when a file has had no new version for this many minutes.
+# minutes without a new file before it alerts
 LIMIT = {"shortterm": 60, "longterm": 180}
 
 def log(msg):
@@ -27,7 +27,7 @@ def alert(msg):
             log(f"ntfy failed: {e}")
 
 def fetch(name, since):
-    """Return the Last-Modified text if there is a new version, else None."""
+    # returns Last-Modified if there was a new file, None if not
     headers = {"User-Agent": "wind-forecast-archive/0.1"}
     if since:
         headers["If-Modified-Since"] = since

@@ -1,4 +1,4 @@
-"""Look after the collector: score finished days, trim old files, send a weekly summary and warnings."""
+# runs next to the collector: scores new days, deletes old raw files, weekly ntfy summary
 import os, re, shutil, sys, time
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -9,7 +9,7 @@ RETAIN_DAYS = max(30, int(os.environ.get("RETAIN_DAYS") or 730))
 MIN_FREE_GB = 5
 
 def trim(data, retain_days):
-    """Delete raw day folders older than the limit, counted from the newest saved file, not the computer's clock."""
+    # count back from the newest file, not the clock
     newest = [n for n in (score.newest(data, name) for name in collect.FILES) if n]
     if not newest:
         return 0
@@ -35,7 +35,7 @@ def summary(data):
     return text
 
 def once(flag, active, message):
-    """Alert when a problem starts, and again only if it clears and comes back."""
+    # only alert once per problem
     if active and not flag.exists():
         flag.touch()
         collect.alert(message)
@@ -53,9 +53,9 @@ def step(data):
         collect.log(f"deleted {removed} day folders older than {RETAIN_DAYS} days")
     days = sorted({d for _, d in score.load_scores(data)})
     sent = data / "last_summary"
-    # The first summary waits for a full week of scored days.
+    # wait for a full week first
     last = sent.read_text().strip() if sent.exists() else (days[0] if days else "")
-    daytime = 16 <= time.gmtime().tm_hour < 24  # 9 AM to 5 PM in Vancouver, so it never buzzes at night
+    daytime = 16 <= time.gmtime().tm_hour < 24  # 9-5 vancouver, no alerts at night
     if daytime and days and date.fromisoformat(days[-1]) >= date.fromisoformat(last or days[-1]) + timedelta(days=7):
         collect.alert(summary(data))
         sent.write_text(days[-1])
@@ -67,7 +67,7 @@ def step(data):
 
 def main():
     collect.log(f"daily job started, keeping {RETAIN_DAYS} days of raw files")
-    time.sleep(180)  # let the collector finish its first round after a restart
+    time.sleep(180)  # let the collector go first
     while True:
         try:
             step(DATA)

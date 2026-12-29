@@ -1,4 +1,4 @@
-"""Download AESO's published wind files. They need no key and are not stored in this repo."""
+# gets the AESO csv files, no key needed
 import sys, urllib.request
 from pathlib import Path
 FILES = {

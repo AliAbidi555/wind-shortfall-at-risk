@@ -1,19 +1,16 @@
-"""Score AESO's saved wind forecasts by hours ahead, one Alberta day at a time.
-
-daily.py runs this by itself. Run "python /app/score.py" to print the results so far.
-Each day becomes one line per file type in scores.jsonl, which is kept after raw files are deleted.
-"""
+# forecast error by hours ahead. daily.py runs it, or run it directly to print the table
+# one line per day in scores.jsonl, that file is never deleted
 import csv, gzip, io, json, os, sys
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 DATA = Path(os.environ.get("DATA_DIR", "/data"))
-# Alberta stopped changing its clocks in 2026 and stays on UTC-6. The collector started after that.
+# alberta is UTC-6 all year since 2026, tzdata may still be wrong
 LOCAL = timezone(timedelta(hours=-6))
 BINS = {"wind_rpt_shortterm": list(range(13)),
         "wind_rpt_longterm": [0, 6, 12, 24, 48, 72, 120, 168]}
-BUCKET = 10  # MW, width of the error histogram used for the 95% figure
+BUCKET = 10  # MW per histogram bin
 
 def number(text):
     try:
@@ -25,7 +22,6 @@ def published(path):
     return datetime.strptime(path.name[:16], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
 
 def read(path):
-    """Return rows of (target time, min, most likely, max, actual)."""
     issued, rows = published(path), []
     text = gzip.decompress(path.read_bytes()).decode("utf-8-sig")
     for r in csv.DictReader(io.StringIO(text)):
@@ -37,7 +33,6 @@ def read(path):
     return rows
 
 def files_between(data, name, start, end):
-    """Files published in [start, end), oldest first."""
     out, day = [], start.astimezone(timezone.utc).date()
     while day <= end.astimezone(timezone.utc).date():
         out += (data / "raw" / name / f"{day}").glob("*.csv.gz")
@@ -57,13 +52,13 @@ def score_day(name, day, data):
             continue
         known = [(t, a) for t, *_, a in rows if a is not None]
         mine = [r for r in rows if start <= r[0] < end]
-        actual.update({r[0]: r[4] for r in mine if r[4] is not None})  # latest version wins
+        actual.update({r[0]: r[4] for r in mine if r[4] is not None})
         if known and mine and published(path) < end:
             forecasts.append((published(path), max(known)[1], mine))
     bins, used = {}, set()
     hits = defaultdict(set)
     for issued, now, rows in forecasts:
-        # The 7-day file is republished within the hour, so score one version an hour.
+        # 7 day file gets republished within the hour, only use one
         slot = issued.replace(minute=0, second=0) if name.endswith("longterm") else issued
         if slot in used:
             continue
@@ -77,7 +72,7 @@ def score_day(name, day, data):
             miss = likely - actual[t]
             b["n"] += 1
             b["error"] += abs(miss)
-            b["naive"] += abs(now - actual[t])  # naive: no change from the last known output
+            b["naive"] += abs(now - actual[t])  # naive = stays at last known output
             b["bias"] += miss
             b["below"] += low is not None and actual[t] < low
             b["hist"][str(int(miss // BUCKET))] += 1
@@ -87,7 +82,7 @@ def score_day(name, day, data):
         for x in ("error", "naive", "bias"):
             b[x] = round(b[x], 1)
     times = [published(p) for p in files_between(data, name, start, end)]
-    since = max(start, oldest(data, name) or start)  # the first day only counts from the first file
+    since = max(start, oldest(data, name) or start)
     slots = {t.replace(minute=t.minute // 10 * 10, second=0) for t in times}
     edge_times = [since, *times, end]
     gap = max(b - a for a, b in zip(edge_times, edge_times[1:]))
@@ -103,7 +98,7 @@ def load_scores(data):
                 r = json.loads(line)
                 out[r["name"], r["day"]] = r
             except (ValueError, KeyError):
-                pass  # a half-written line after a power cut is simply redone
+                pass  # half written line, gets redone
     return out
 
 def newest(data, name):
@@ -115,14 +110,13 @@ def oldest(data, name):
     return min(published(p) for p in folders[0].glob("*.csv.gz")) if folders else None
 
 def score_new_days(data):
-    """Score every finished day that has no score yet. Catches up by itself after an outage."""
     done, added = load_scores(data), []
     for name in BINS:
         first, last = oldest(data, name), newest(data, name)
         if not first:
             continue
         day = first.astimezone(LOCAL).date()
-        # Three hours of slack lets the last actuals arrive.
+        # 3h so the last actuals are in
         while datetime(day.year, day.month, day.day, tzinfo=LOCAL) + timedelta(days=1, hours=3) <= last:
             if (name, str(day)) not in done:
                 r = score_day(name, day, data)
@@ -133,7 +127,6 @@ def score_new_days(data):
     return added
 
 def combine(rows, name):
-    """Add up daily lines into one table."""
     edges, table = BINS[name], []
     for lo, hi in zip(edges, edges[1:]):
         bs = [r["bins"][str(lo)] for r in rows if str(lo) in r["bins"]]
