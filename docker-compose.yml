@@ -1,0 +1,18 @@
+services:
+  collector:
+    image: python:3.13-slim
+    container_name: wind-collector
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    command: python -u /app/collect.py
+    env_file: .env
+    volumes:
+      - ./collector:/app:ro
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time,sys; sys.exit(time.time()-os.path.getmtime('/data/heartbeat')>900)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
