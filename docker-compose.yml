@@ -16,3 +16,24 @@ services:
       timeout: 10s
       retries: 3
       start_period: 120s
+
+  daily:
+    image: python:3.13-slim
+    container_name: wind-daily
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    command: python -u /app/daily.py
+    env_file: .env
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      RETAIN_DAYS: ${RETAIN_DAYS:-730}
+    volumes:
+      - ./collector:/app:ro
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time,sys; sys.exit(time.time()-os.path.getmtime('/data/heartbeat_daily')>7200)"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 15m

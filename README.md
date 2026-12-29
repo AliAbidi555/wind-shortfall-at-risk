@@ -84,10 +84,10 @@ AESO's live forecast files are replaced on every update. `collector/collect.py` 
 docker compose up -d
 ```
 
-To score the saved forecasts by hours ahead:
+A second container, `wind-daily`, looks after it. It scores each finished day by hours ahead, deletes raw files older than `RETAIN_DAYS` (730 by default) and sends a weekly summary, plus a warning if something breaks. Daily scores are kept for good. To see the results so far:
 
 ```bash
-docker exec wind-collector python /app/score.py
+docker exec wind-daily python /app/score.py
 ```
 
 ## Data
